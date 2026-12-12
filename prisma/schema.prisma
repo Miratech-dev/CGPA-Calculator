@@ -1,0 +1,57 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id              String           @id @default(cuid())
+  fullName        String
+  fullNameKey     String           @unique
+  department      String
+  faculty         String
+  passwordHash    String
+  photoPath       String?
+  createdAt       DateTime         @default(now())
+  semesterRecords SemesterRecord[]
+}
+
+model SemesterRecord {
+  id                 String   @id @default(cuid())
+  userId             String
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  yearLevel          Int
+  semester           Int
+  totalQualityPoints Float
+  totalCreditUnits   Int
+  gpa                Float
+  cgpa               Float
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  courses            Course[]
+
+  @@unique([userId, yearLevel, semester])
+}
+
+model Course {
+  id               String         @id @default(cuid())
+  semesterRecordId String
+  semesterRecord   SemesterRecord @relation(fields: [semesterRecordId], references: [id], onDelete: Cascade)
+  codeOrTitle      String
+  creditUnit       Int
+  grade            String
+  gradePoint       Int
+  qualityPoint     Float
+}
+
+model LoginAttempt {
+  id          String   @id @default(cuid())
+  identifier  String   @unique
+  count       Int      @default(0)
+  windowStart DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
